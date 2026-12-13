@@ -1,0 +1,5 @@
+@{ViewData["Title"]="Klinik";var services=(IEnumerable<ServiceOffering>)ViewBag.Services;var vets=(IEnumerable<Veterinarian>)ViewBag.Vets;var clinic=(Clinic)ViewBag.Clinic;}
+<section class="hero"><div><p class="kicker">PATİCARE / HASTA PORTALI</p><h1>Dostunuzun sağlık takibi.</h1><p>Muayene için saat seçin, aşı tarihlerini ve hekim notlarını tek yerden takip edin.</p></div>
+<div class="clinicbox"><p class="kicker">KLİNİK BİLGİLERİ</p><h2>@clinic.Name</h2><p>@clinic.Address</p><hr><small>Çalışma saatleri</small><strong>@clinic.OpensAt.ToString("HH:mm") – @clinic.ClosesAt.ToString("HH:mm")</strong></div></section>
+<div class="sectionhead"><p class="kicker">01 / BAKIM</p><h2>Klinik hizmetleri</h2></div><div class="row g-3">@foreach(var s in services){<div class="col-md-4"><article class="card card-body"><small>HİZMET @s.Id.ToString("00")</small><h3>@s.Name</h3><p class="mb-0">@s.DurationMinutes dakika · @s.Price.ToString("0.##") ₺</p></article></div>}</div>
+<div class="sectionhead"><p class="kicker">02 / EKİP</p><h2>Veteriner hekimler</h2></div>@foreach(var v in vets){<article class="vetrow"><strong>@v.FullName</strong><span>@v.Specialties</span></article>}

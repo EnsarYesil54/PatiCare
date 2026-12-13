@@ -1,0 +1,3 @@
+@model IEnumerable<Veterinarian>
+<h1>Veteriner hekimler</h1><a asp-action="CreateVeterinarian" class="btn btn-primary mb-3">Hekim ekle</a>
+@foreach(var v in Model){<article class="card card-body mb-3"><h2 class="h5">@v.FullName</h2><p>@v.Specialties · @v.Clinic?.Name</p><div><a class="btn btn-outline-primary" asp-action="EditVeterinarian" asp-route-id="@v.Id">Düzenle</a> <form asp-action="DeleteVet" asp-route-id="@v.Id" method="post" class="d-inline"><button class="btn btn-outline-danger">Sil</button></form></div></article>}
