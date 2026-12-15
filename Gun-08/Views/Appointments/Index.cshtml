@@ -1,0 +1,8 @@
+@model IEnumerable<Appointment>
+<div class="d-flex align-items-center justify-content-between"><h1>Randevularım</h1><a asp-action="Create" class="btn btn-primary">Randevu al</a></div>
+@if(!Model.Any()){<p>İlk randevunuzu oluşturduğunuzda burada görünecek.</p>}
+@foreach(var a in Model){<article class="card card-body mb-3"><h2 class="h5">@a.Pet?.Name · @a.ServiceOffering?.Name</h2><p>@a.StartsAt.ToString("dd.MM.yyyy HH:mm") · @a.Veterinarian?.FullName · @a.DurationMinutes dk · @a.Price ₺ · <strong>@a.Status.Label()</strong></p>
+@if(a.ExaminationNote!=null){<p><b>Muayene notu:</b> @a.ExaminationNote</p>}<div>
+@if(a.Status==AppointmentStatus.Pending){<a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-outline-primary">Randevuyu düzenle</a>}
+@if(a.Status==AppointmentStatus.Pending || a.Status==AppointmentStatus.Rejected){<form asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline"><button class="btn btn-outline-danger">Sil</button></form>}
+</div></article>}

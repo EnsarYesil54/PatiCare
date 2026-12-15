@@ -1,0 +1,14 @@
+@{ViewData["Title"]="Hizmet ve ciro raporu";}
+<h1>Hizmet ve ciro raporu</h1><p>Tamamlanmış muayeneler randevuya kaydedilen ücret üzerinden toplanır.</p>
+<form id="filters" class="card card-body mb-3"><div class="row g-3"><label class="col-md-4">Başlangıç<input name="from" type="date" class="form-control"></label><label class="col-md-4">Bitiş<input name="to" type="date" class="form-control"></label><div class="col-md-4 align-self-end"><button class="btn btn-primary">Raporu getir</button></div></div></form>
+<p id="reportState" role="status"></p><table class="table"><thead><tr><th>Hizmet</th><th>Randevu sayısı</th><th>Ciro</th></tr></thead><tbody id="reportRows"></tbody></table>
+@section Scripts{<script>
+const filters=document.getElementById('filters');async function loadReport(){
+const query=new URLSearchParams();for(const [k,v] of new FormData(filters)){if(v)query.set(k,v);}
+const body=document.getElementById('reportRows'),state=document.getElementById('reportState');body.replaceChildren();
+try{const response=await fetch('/api/reports/revenue?'+query);if(!response.ok)throw Error('Tarih aralığını ve oturumu kontrol edin.');
+const rows=await response.json();state.textContent=rows.length?'':'Bu aralıkta tamamlanmış muayene yok.';
+for(const row of rows){const tr=document.createElement('tr');for(const val of [row.service,row.count,new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(row.total)]){const td=document.createElement('td');td.textContent=val;tr.append(td);}body.append(tr);}}
+catch(e){state.textContent=e.message;}}
+filters.onsubmit=e=>{e.preventDefault();loadReport();};loadReport();
+</script>}

@@ -1,0 +1,126 @@
+@{
+    ViewData["Title"] = "Randevu İste";
+    var pets = (IEnumerable<Pet>)ViewBag.Pets;
+    var services = (IEnumerable<ServiceOffering>)ViewBag.Services;
+}
+<h1 class="h2">@(ViewBag.EditId==null?"Randevu al":"Randevuyu düzenle")</h1>
+@if(ViewBag.Original is Appointment old){<p>Mevcut: @old.Pet?.Name · @old.ServiceOffering?.Name · @old.StartsAt.ToString("dd.MM.yyyy HH:mm"). Yeni seçimi kaydedin.</p>}
+<form asp-action="Save" asp-route-id="@ViewBag.EditId" id="appointmentForm" method="post" class="card card-body col-lg-7">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <label for="petId" class="form-label">Hayvan</label>
+    <select id="petId" name="petId" class="form-select mb-3" required>
+        <option value="">Hayvanınızı seçin</option>
+        @foreach (var pet in pets) { <option value="@pet.Id">@pet.Name (@pet.Species)</option> }
+    </select>
+    @if (!pets.Any()) {
+        <p class="text-warning">Önce <a asp-controller="Pets" asp-action="Create">evcil hayvan ekleyin</a>.</p>
+    }
+    <label for="serviceId" class="form-label">Hizmet</label>
+    <select id="serviceId" name="serviceId" class="form-select mb-3" required>
+        <option value="">Hizmet seçin</option>
+        @foreach (var service in services) {
+            <option value="@service.Id">@service.Name — @service.Price TL (@service.DurationMinutes dk)</option>
+        }
+    </select>
+    <label for="date" class="form-label">Tarih</label>
+    <input id="date" type="date" class="form-control mb-3" min="@DateTime.Today.ToString("yyyy-MM-dd")" required>
+    <label for="slot" class="form-label">Uygun hekim ve saat</label>
+    <select id="slot" class="form-select mb-2" required disabled>
+        <option value="">Önce hizmet ve tarih seçin</option>
+    </select>
+    <p id="slotMessage" class="text-secondary small" role="status" aria-live="polite">
+        Hizmet ve tarih seçtiğinizde uygun saatler listelenir.
+    </p>
+    <input type="hidden" name="vetId" id="vetId">
+    <input type="hidden" name="startsAt" id="startsAt">
+    <button id="submitAppointment" class="btn btn-primary" disabled>Randevu Talebi Gönder</button>
+</form>
+@section Scripts {
+<script>
+(() => {
+    const form = document.getElementById('appointmentForm');
+    const service = document.getElementById('serviceId');
+    const date = document.getElementById('date');
+    const pet = document.getElementById('petId');
+    const slot = document.getElementById('slot');
+    const message = document.getElementById('slotMessage');
+    const button = document.getElementById('submitAppointment');
+    const vetId = document.getElementById('vetId');
+    const startsAt = document.getElementById('startsAt');
+    let request = null;
+    let choices = [];
+
+    function syncSelection() {
+        const selected = slot.value === '' ? null : choices[Number(slot.value)];
+        vetId.value = selected?.veterinarianId ?? '';
+        startsAt.value = selected?.startsAt ?? '';
+        button.disabled = !selected || !pet.value;
+    }
+    function reset(label) {
+        choices = [];
+        slot.replaceChildren(new Option(label, ''));
+        slot.disabled = true;
+        syncSelection();
+    }
+    async function loadSlots() {
+        request?.abort();
+        request = null;
+        reset('Önce hizmet ve tarih seçin');
+        if (!service.value || !date.value) {
+            message.textContent = 'Hizmet ve tarih seçin.';
+            return;
+        }
+        const currentRequest = new AbortController();
+        request = currentRequest;
+        reset('Saatler yükleniyor…');
+        message.textContent = 'Uygun saatler getiriliyor…';
+        try {
+            const query = new URLSearchParams({ serviceId: service.value, date: date.value });
+            if ("@ViewBag.EditId") query.set("editId","@ViewBag.EditId");
+            const response = await fetch('@Url.Content("~/api/availability")' + '?' + query, {
+                credentials: 'same-origin', headers: { Accept: 'application/json' }, signal: currentRequest.signal
+            });
+            if (response.status === 401 || response.redirected) throw new Error('Oturumunuz sona ermiş olabilir. Yeniden giriş yapın.');
+            if (!response.ok) throw new Error('Saatler alınamadı. Lütfen tekrar deneyin.');
+            const data = await response.json();
+            if (request !== currentRequest) return;
+            if (!Array.isArray(data)) throw new Error('Saat listesi geçersiz bir biçimde geldi.');
+            if (!data.length) {
+                reset('Bu tarihte uygun saat yok');
+                message.textContent = 'Hekimin bu hizmeti verdiğinden ve seçilen gün için müsaitlik tanımlandığından emin olun. Başka bir tarih de seçebilirsiniz.';
+                return;
+            }
+            if (data.some(x => !Number.isInteger(x.veterinarianId) || !x.veterinarian || !x.startsAt || Number.isNaN(Date.parse(x.startsAt))))
+                throw new Error('API saat alanlarını döndürmedi. AppointmentService.cs düzeltmesini uygulayıp sunucuyu yeniden başlatın.');
+            choices = data;
+            slot.replaceChildren(new Option('Hekim ve saat seçin', ''));
+            data.forEach((item, index) => {
+                const time = item.startsAt.slice(11, 16);
+                slot.add(new Option(`${item.veterinarian} — ${time}`, String(index)));
+            });
+            slot.disabled = false;
+            message.textContent = `${data.length} uygun saat bulundu. Hekim ve saat seçin.`;
+        } catch (error) {
+            if (error.name === 'AbortError' || request !== currentRequest) return;
+            reset('Saatler yüklenemedi');
+            message.textContent = error.message;
+        }
+    }
+    service.addEventListener('change', loadSlots);
+    date.addEventListener('change', loadSlots);
+    slot.addEventListener('change', syncSelection);
+    pet.addEventListener('change', syncSelection);
+    form.addEventListener('submit', event => {
+        syncSelection();
+        if (!vetId.value || !startsAt.value || !pet.value) {
+            event.preventDefault();
+            message.textContent = 'Hayvanınızı, hizmeti ve uygun bir saat seçin.';
+        } else {
+            button.disabled = true;
+            button.textContent = 'Gönderiliyor…';
+        }
+    });
+    loadSlots();
+})();
+</script>
+}
