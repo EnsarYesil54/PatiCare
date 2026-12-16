@@ -1,0 +1,7 @@
+@model VetInput
+@{ViewData["Title"]="Hekim profili";}
+<h1>Hekim profili</h1><form asp-action="StoreVet" method="post" class="card card-body col-lg-7"><div asp-validation-summary="All" class="text-danger"></div><input asp-for="Id" type="hidden">
+<label>E-posta<input asp-for="Email" readonly="@(Model.Id!=0)" class="form-control"></label>
+@if(Model.Id==0){<label>Başlangıç parolası<input asp-for="Password" minlength="6" required class="form-control"></label>}
+<label>Ad soyad<input asp-for="FullName" class="form-control"></label><label>Uzmanlık alanları<input asp-for="Specialties" class="form-control"></label>
+<fieldset><legend class="h6">Verdiği hizmetler</legend>@foreach(ServiceOffering s in ViewBag.Services){<label class="me-3"><input type="checkbox" name="ServiceIds" checked="@(Model.ServiceIds.Contains(s.Id))" value="@s.Id"> @s.Name</label>}</fieldset><button class="btn btn-primary">Kaydet</button></form>

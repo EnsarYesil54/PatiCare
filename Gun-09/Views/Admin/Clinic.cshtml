@@ -1,0 +1,5 @@
+@model Clinic
+<h1>Klinik bilgileri</h1><form method="post" class="card card-body col-lg-7"><div asp-validation-summary="All" class="text-danger"></div>
+<label>Klinik adı<input asp-for="Name" class="form-control"></label><label>Adres<input asp-for="Address" class="form-control"></label>
+<label>Açılış<input type="time" asp-for="OpensAt" class="form-control" required></label><label>Kapanış<input type="time" asp-for="ClosesAt" class="form-control" required></label>
+<button class="btn btn-primary">Kaydet</button></form>
