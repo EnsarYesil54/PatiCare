@@ -1,0 +1,2 @@
+@model List<VetTakip.Services.VaccineDto>
+<h1>@ViewBag.Pet.Name · Aşı takvimi</h1>@if(!Model.Any()){<p>Henüz aşı kaydı yok.</p>}else{<table class="table"><thead><tr><th>Aşı</th><th>Uygulama</th><th>Sonraki doz</th></tr></thead><tbody>@foreach(var v in Model){<tr><td>@v.VaccineName</td><td>@v.GivenOn.ToString("dd.MM.yyyy")</td><td>@(v.NextDoseOn?.ToString("dd.MM.yyyy")??"Planlanmadı")</td></tr>}</tbody></table>}

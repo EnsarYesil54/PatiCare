@@ -1,0 +1,10 @@
+@{ViewData["Title"]="Asistan bağlantısı";}
+<section class="intro"><p class="kicker">HASTA PORTALI / ASİSTAN</p><h1>Asistan bağlantısı</h1><p>Kendi hesabınızla kliniğin MCP araçlarını kullanın.</p></section>
+<div class="row g-4"><section class="col-lg-5"><div class="card card-body"><h2 class="h5">MCP istemcisi</h2>
+<form id="session" asp-action="Token" method="post"><button class="btn btn-primary" type="submit">Bağlan ve araçları getir</button></form>
+<label for="tool">Araç</label><select id="tool" class="form-select" disabled></select><label for="args">Parametreler (JSON)</label><textarea id="args" class="form-control font-monospace" rows="5"></textarea>
+<button id="call" type="button" class="btn btn-outline-primary" disabled>Aracı çağır</button><small>Randevu oluşturma aracı seçtiğinizde gerçek bir kayıt açılır.</small></div></section>
+<section class="col-lg-7"><div class="card card-body"><p class="kicker">STREAMABLE HTTP · /mcp</p><h2 class="h5">Sunucudan gelen yanıt</h2><p id="state" role="status">Bağlantı bekleniyor.</p><pre id="result">Henüz çağrı yapılmadı.</pre></div></section></div>
+<details class="mt-4"><summary>VS Code veya MCP Inspector ile bağlan</summary><p>Üye oturumun için 30 dakika geçerli erişim belirteci oluştur. İstemcide Streamable HTTP ve /mcp adresini seç; Authorization başlığını Bearer ile başlat. Belirteci depoya ekleme.</p>
+<button type="button" id="copy" class="btn btn-outline-secondary">Belirteci panoya kopyala</button></details>
+@section Scripts{<script src="~/js/mcp-client.js"></script>}

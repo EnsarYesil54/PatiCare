@@ -1,0 +1,11 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@ViewData["Title"] · PatiCare</title>
+<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet"><link href="~/css/site.css" rel="stylesheet"></head><body>
+<header><nav class="container navwrap" aria-label="Ana menü"><a class="brand" asp-controller="Home" asp-action="Index"><span class="brandicon">✚</span> PatiCare</a><div class="links">
+@if(User.IsInRole("Uye")||User.IsInRole("Admin")){<a asp-controller="Pets" asp-action="Index">Hayvanlarım</a><a asp-controller="Appointments" asp-action="Index">Randevularım</a>}
+@if(User.IsInRole("Admin")){<a asp-controller="Admin" asp-action="Index">Yönetim</a>}
+@if(User.IsInRole("Veteriner")||User.IsInRole("Admin")){<a asp-controller="Appointments" asp-action="Manage">Hekim masası</a>}
+@if(User.IsInRole("Uye")){<a asp-controller="Assistant" asp-action="Index">Asistan</a>}
+@if(User.Identity?.IsAuthenticated==true){<form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-outline-secondary btn-sm">Çıkış</button></form>}else{<a asp-controller="Account" asp-action="Login">Giriş yap</a><a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Üye ol</a>}</div></nav></header>
+<main class="container py-4">@if(TempData["Notice"]!=null){<div role="status" class="alert alert-success">@TempData["Notice"]</div>}@if(TempData["Error"]!=null){<div role="alert" class="alert alert-danger">@TempData["Error"]</div>}@RenderBody()</main>
+<footer class="container">PatiCare <span>Veteriner kliniği · Sakarya</span></footer>
+<script src="~/lib/jquery/dist/jquery.min.js"></script><script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script><script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script><script src="~/js/form-validation.js"></script>@await RenderSectionAsync("Scripts",required:false)</body></html>

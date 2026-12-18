@@ -1,0 +1,6 @@
+@model IEnumerable<Appointment>
+<h1>Randevu yönetimi</h1><p>Bekleyen talepleri inceleyin. Başlayan muayeneyi not yazarak tamamlayın.</p>
+@foreach(var a in Model){<article class="card card-body mb-3"><h2 class="h5">@a.Pet?.Name · @a.ServiceOffering?.Name</h2>
+<p>@a.StartsAt.ToString("dd.MM.yyyy HH:mm") · @a.Veterinarian?.FullName · @a.DurationMinutes dk · @a.Price ₺ · @a.Status.Label()</p>
+@if(a.Status==AppointmentStatus.Pending){<form asp-action="Decide" asp-route-id="@a.Id" method="post"><button name="status" value="Approved" class="btn btn-success">Onayla</button> <button name="status" value="Rejected" class="btn btn-outline-danger">Reddet</button></form>}
+@if(a.Status==AppointmentStatus.Approved || a.Status==AppointmentStatus.Completed){<form asp-action="Decide" asp-route-id="@a.Id" method="post"><input type="hidden" name="status" value="Completed"><label>Muayene notu<textarea class="form-control" name="note" required maxlength="2000">@a.ExaminationNote</textarea></label> <button class="btn btn-primary">@(a.Status==AppointmentStatus.Approved?"Muayeneyi tamamla":"Notu güncelle")</button></form>}</article>}

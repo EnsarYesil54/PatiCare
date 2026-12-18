@@ -1,0 +1,1 @@
+{"inputs":[{"type":"promptString","id":"pati-token","description":"PatiCare Asistan sayfasından alınan 30 dakikalık erişim belirteci","password":true}],"servers":{"paticare":{"type":"http","url":"http://localhost:5082/mcp","headers":{"Authorization":"Bearer ${input:pati-token}"}}}}
